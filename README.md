@@ -2,7 +2,7 @@
 
 Turns any video into a Telegram round video (a video note, the circular kind you normally record in the app).
 
-![A 16:9 video with its center square marked, next to the round video made from it](docs/example.png)
+![Sending a video to the bot in Telegram Desktop and getting a round video back](docs/demo.gif)
 
 Telegram only draws the circle for messages sent as video notes, and the official apps make those only from the camera. Bots can send one from any file, so this uses a bot of your own: the video is cropped to a square, the bot sends it to you as a round video, and you forward it to whoever you want.
 
@@ -79,6 +79,8 @@ The app has its own copy of `tg-round.sh`, so rebuild it after changing the scri
 With a config, each file is converted, sent, and the converted copy deleted. Without one, it writes `clip_round.mp4` and `another_round.mp4` next to the originals and prints their paths. If sending fails, the copy is kept.
 
 ## Limits
+
+![A 16:9 video with its center square marked, next to the round video made from it](docs/example.png)
 
 Videos are center-cropped and scaled to 640x640, the largest size Telegram's own client library allows for video notes. Anything past 59 seconds is cut, since video notes are limited to one minute.
 
