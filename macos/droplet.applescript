@@ -21,10 +21,9 @@ on open droppedItems
 	end repeat
 	if made is {} then return
 	if (do shell script "test -f ~/.config/tg-round.env && echo yes || echo no") is "yes" then
-		set msg to "Sent " & (count made) & " round video(s) to your bot chat. Forward them from there."
+		display dialog "Sent " & (count made) & " round video(s) to your bot chat. Forward them from there." buttons {"OK"} default button 1 with title "Telegram Round"
 	else
-		set msg to "Saved " & (count made) & " square video(s). Not sent: no ~/.config/tg-round.env, so Telegram will show them as normal videos."
+		set choice to button returned of (display dialog "Saved " & (count made) & " square video(s). Not sent: no ~/.config/tg-round.env, so Telegram will show them as normal videos." buttons {"Show in Finder", "OK"} default button 2 with title "Telegram Round")
+		if choice is "Show in Finder" then do shell script "open -R " & quoted form of (last item of made)
 	end if
-	set choice to button returned of (display dialog msg buttons {"Show in Finder", "OK"} default button 2 with title "Telegram Round")
-	if choice is "Show in Finder" then do shell script "open -R " & quoted form of (last item of made)
 end open

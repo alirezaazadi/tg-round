@@ -2,6 +2,8 @@
 
 Turns any video into a Telegram round video (a video note, the circular kind you normally record in the app).
 
+![A 16:9 video with its center square marked, next to the round video made from it](docs/example.png)
+
 Telegram only draws the circle for messages sent as video notes, and the official apps make those only from the camera. Bots can send one from any file, so this uses a bot of your own: the video is cropped to a square, the bot sends it to you as a round video, and you forward it to whoever you want.
 
 There are two ways to use it, and they work together:
@@ -64,7 +66,7 @@ Only one copy of the bot can poll a token at a time. A second one makes Telegram
 macos/build.sh
 ```
 
-This builds `Telegram Round.app` in this folder. Move it anywhere, double-click it once to paste the token (same as `--setup`), then drop videos on it. It also leaves a square copy named `name_round.mp4` next to each original, and without a config that copy is all it does.
+This builds `Telegram Round.app` in this folder. Move it anywhere, double-click it once to paste the token (same as `--setup`), then drop videos on it. Your originals are never touched, and the converted copy is deleted once it has been sent. Without a config it only makes a square copy named `name_round.mp4` next to each original.
 
 The app has its own copy of `tg-round.sh`, so rebuild it after changing the script.
 
@@ -74,7 +76,7 @@ The app has its own copy of `tg-round.sh`, so rebuild it after changing the scri
 ./tg-round.sh clip.mov another.mp4
 ```
 
-Writes `clip_round.mp4` and `another_round.mp4` next to the originals and sends them if a config exists. It prints the output paths.
+With a config, each file is converted, sent, and the converted copy deleted. Without one, it writes `clip_round.mp4` and `another_round.mp4` next to the originals and prints their paths. If sending fails, the copy is kept.
 
 ## Limits
 

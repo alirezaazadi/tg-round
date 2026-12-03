@@ -45,10 +45,10 @@ for src in "$@"; do
     resp=$(tg sendVideoNote --form-string "chat_id=$CHAT_ID" --form-string "length=$SIZE" \
       -F 'video_note=@-;filename=note.mp4' < "$out")
     case "$resp" in
-      *'"video_note"'*) echo "sent to Telegram as round video" >&2 ;;
+      *'"video_note"'*) rm -f "$out"; echo "sent $base to Telegram as a round video" >&2 ;;
       *) echo "Telegram did not accept it as a round video: $resp" >&2; exit 1 ;;
     esac
+  else
+    echo "$out"
   fi
-
-  echo "$out"
 done
