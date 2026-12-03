@@ -31,11 +31,13 @@ def load_conf(path):
         key, sep, value = line.strip().partition("=")
         if sep:
             conf[key] = value
-    return conf["BOT_TOKEN"], int(conf["CHAT_ID"])
+    extra = [part.strip() for part in conf.get("ALLOWED_IDS", "").split(",")]
+    allowed = {int(conf["CHAT_ID"])} | {int(part) for part in extra if part}
+    return conf["BOT_TOKEN"], allowed
 
 
-def owner_filter(owner_id):
-    return filters.User(user_id=owner_id) & filters.ChatType.PRIVATE
+def allowed_filter(user_ids):
+    return filters.User(user_id=user_ids) & filters.ChatType.PRIVATE
 
 
 async def convert(src):
@@ -88,11 +90,11 @@ async def on_error(update, context: ContextTypes.DEFAULT_TYPE):
 
 def main():
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
-    token, owner_id = load_conf(CONF)
-    owner = owner_filter(owner_id)
+    token, user_ids = load_conf(CONF)
+    allowed = allowed_filter(user_ids)
     app = Application.builder().token(token).build()
-    app.add_handler(MessageHandler(owner & VIDEOS, round_video))
-    app.add_handler(MessageHandler(owner, hint))
+    app.add_handler(MessageHandler(allowed & VIDEOS, round_video))
+    app.add_handler(MessageHandler(allowed, hint))
     app.add_error_handler(on_error)
     try:
         app.run_polling(allowed_updates=[Update.MESSAGE])
@@ -102,7 +104,14 @@ def main():
 
 
 def selftest():
-    owner = owner_filter(42)
+    with tempfile.TemporaryDirectory() as tmp:
+        conf = Path(tmp) / "conf"
+        conf.write_text("BOT_TOKEN=1:x\nCHAT_ID=42\n")
+        assert load_conf(conf) == ("1:x", {42})
+        conf.write_text("BOT_TOKEN=1:x\nCHAT_ID=42\nALLOWED_IDS= 43, 44 ,\n")
+        assert load_conf(conf) == ("1:x", {42, 43, 44})
+
+    allowed = allowed_filter({42, 43})
 
     def update(user_id, chat_id, chat_type, **content):
         return Update.de_json(
@@ -122,15 +131,16 @@ def selftest():
     video = {"video": {"file_id": "v", "file_unique_id": "v", "width": 1, "height": 1, "duration": 1}}
     mov = {"document": {"file_id": "d", "file_unique_id": "d", "mime_type": "video/quicktime"}}
     pdf = {"document": {"file_id": "d", "file_unique_id": "d", "mime_type": "application/pdf"}}
-    accepts = owner & VIDEOS
+    accepts = allowed & VIDEOS
     assert accepts.check_update(update(42, 42, "private", **video))
     assert accepts.check_update(update(42, 42, "private", **mov))
+    assert accepts.check_update(update(43, 43, "private", **video))
     assert not accepts.check_update(update(42, 42, "private", **pdf))
     assert not accepts.check_update(update(42, 42, "private", text="hi"))
     assert not accepts.check_update(update(7, 7, "private", **video))
     assert not accepts.check_update(update(42, -100123, "group", **video))
-    assert owner.check_update(update(42, 42, "private", text="hi"))
-    assert not owner.check_update(update(7, 7, "private", text="hi"))
+    assert allowed.check_update(update(42, 42, "private", text="hi"))
+    assert not allowed.check_update(update(7, 7, "private", text="hi"))
     print("selftest ok")
 
 

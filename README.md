@@ -11,7 +11,10 @@ There are two ways to use it, and they work together:
 - Send a video to your bot from any Telegram app. It replies with the round version.
 - On macOS, drop video files on a small app. They arrive as round videos in your chat with the bot.
 
-The bot only answers the account that set it up. Messages from anyone else are ignored and their files are never downloaded.
+The bot only answers the account that set it up and any others you allow. Messages from anyone else are ignored and their files are never downloaded.
+
+<img src="docs/screenshot.png" width="600" alt="A chat with the bot: a landscape video sent, and the round video it sent back">
+
 
 ## Requirements
 
@@ -29,7 +32,9 @@ ffmpeg with libx264 and curl. The bot also needs Python 3.10 or newer and [pytho
 
 It checks the token, reads your user ID from the Start message and saves both to `~/.config/tg-round.env`, readable only by you. Run it before the bot is running anywhere, because a running bot consumes the Start message. Running it again later, for example after revoking the token, keeps the saved user ID.
 
-The file has two lines, `BOT_TOKEN` and `CHAT_ID`. `CHAT_ID` is your user ID: round videos are sent there, and it is the only account the bot answers. Set `TG_ROUND_CONF` to use a different file.
+The file has two lines, `BOT_TOKEN` and `CHAT_ID`. `CHAT_ID` is your user ID: the bot answers it, and the macOS app and command line send their round videos there. Set `TG_ROUND_CONF` to use a different file.
+
+To let other people use your bot, add their numeric user IDs as one comma-separated line, for example `ALLOWED_IDS=123456789,987654321`, and restart the bot. They send videos to the bot the same way and get the round versions back in their own chat. Running setup again keeps this line.
 
 ## Running the bot
 

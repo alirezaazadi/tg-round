@@ -21,7 +21,9 @@ if [ "${1:-}" = "--setup" ]; then
   [ -n "$CHAT_ID" ] || { echo "Token is fine, but no chat found. Open your bot in Telegram, press Start, then try again." >&2; exit 1; }
   umask 077
   mkdir -p "$(dirname "$CONF")"
+  ALLOWED_IDS=$(conf ALLOWED_IDS)
   printf 'BOT_TOKEN=%s\nCHAT_ID=%s\n' "$BOT_TOKEN" "$CHAT_ID" > "$CONF"
+  [ -z "$ALLOWED_IDS" ] || printf 'ALLOWED_IDS=%s\n' "$ALLOWED_IDS" >> "$CONF"
   chmod 600 "$CONF"
   echo "Saved to $CONF. Round videos go to user ID $CHAT_ID, and the bot answers only that account."
   exit 0
