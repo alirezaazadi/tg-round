@@ -4,7 +4,7 @@ Wants=network-online.target
 After=network-online.target
 
 [Service]
-ExecStart=/usr/bin/python3 /opt/tg-round/tg-round-bot.py
+ExecStart=/opt/tg-round/venv/bin/python /opt/tg-round/tg-round-bot.py
 DynamicUser=yes
 LoadCredential=tg-round.env:/etc/tg-round.env
 Environment=TG_ROUND_CONF=%d/tg-round.env

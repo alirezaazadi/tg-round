@@ -13,7 +13,7 @@ The bot only answers the account that set it up. Messages from anyone else are i
 
 ## Requirements
 
-ffmpeg with libx264, curl, and Python 3.9 or newer for the bot (standard library only). The drop app needs macOS.
+ffmpeg with libx264 and curl. The bot also needs Python 3.10 or newer and [python-telegram-bot](https://python-telegram-bot.org), installed into a virtual environment below. The drop app needs macOS and nothing else.
 
 ## Setup
 
@@ -31,12 +31,14 @@ The file has two lines, `BOT_TOKEN` and `CHAT_ID`. `CHAT_ID` is your user ID: ro
 
 ## Running the bot
 
-On a Linux server with systemd, from this folder:
+On a Linux server with systemd, from this folder (on Debian and Ubuntu, `apt install python3-venv` first):
 
 ```
 sudo TG_ROUND_CONF=/etc/tg-round.env ./tg-round.sh --setup
 sudo install -d /opt/tg-round
 sudo install -m 755 tg-round.sh tg-round-bot.py /opt/tg-round/
+sudo python3 -m venv /opt/tg-round/venv
+sudo /opt/tg-round/venv/bin/pip install -r requirements.txt
 sudo install -m 644 tg-round-bot.service /etc/systemd/system/
 sudo systemctl daemon-reload
 sudo systemctl enable --now tg-round-bot
@@ -44,11 +46,17 @@ sudo systemctl enable --now tg-round-bot
 
 The service runs as a temporary system user and gets the token from `/etc/tg-round.env` through systemd credentials. Each video is downloaded to a private temp folder that is deleted as soon as the reply is sent, so nothing stays on the server. ffmpeg runs at low priority. Logs are in `journalctl -u tg-round-bot`.
 
-Anywhere else, `python3 tg-round-bot.py` runs it in the foreground with `~/.config/tg-round.env`.
+Anywhere else, run it in the foreground with `~/.config/tg-round.env`:
+
+```
+python3 -m venv venv
+venv/bin/pip install -r requirements.txt
+venv/bin/python tg-round-bot.py
+```
 
 Only one copy of the bot can poll a token at a time. A second one makes Telegram answer both with 409 errors.
 
-`python3 tg-round-bot.py --selftest` checks the sender filter without a token.
+`venv/bin/python tg-round-bot.py --selftest` checks the sender filter without a token.
 
 ## macOS app
 
