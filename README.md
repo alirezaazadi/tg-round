@@ -1,0 +1,87 @@
+# tg-round
+
+Turns any video into a Telegram round video (a video note, the circular kind you normally record in the app).
+
+Telegram only draws the circle for messages sent as video notes, and the official apps make those only from the camera. Bots can send one from any file, so this uses a bot of your own: the video is cropped to a square, the bot sends it to you as a round video, and you forward it to whoever you want.
+
+There are two ways to use it, and they work together:
+
+- Send a video to your bot from any Telegram app. It replies with the round version.
+- On macOS, drop video files on a small app. They arrive as round videos in your chat with the bot.
+
+The bot only answers the account that set it up. Messages from anyone else are ignored and their files are never downloaded.
+
+## Requirements
+
+ffmpeg with libx264, curl, and Python 3.9 or newer for the bot (standard library only). The drop app needs macOS.
+
+## Setup
+
+1. In Telegram, message [@BotFather](https://t.me/BotFather), send `/newbot` and copy the token.
+2. Open your new bot and press Start.
+3. Run the setup and paste the token when asked:
+
+```
+./tg-round.sh --setup
+```
+
+It checks the token, reads your user ID from the Start message and saves both to `~/.config/tg-round.env`, readable only by you. Run it before the bot is running anywhere, because a running bot consumes the Start message. Running it again later, for example after revoking the token, keeps the saved user ID.
+
+The file has two lines, `BOT_TOKEN` and `CHAT_ID`. `CHAT_ID` is your user ID: round videos are sent there, and it is the only account the bot answers. Set `TG_ROUND_CONF` to use a different file.
+
+## Running the bot
+
+On a Linux server with systemd, from this folder:
+
+```
+sudo TG_ROUND_CONF=/etc/tg-round.env ./tg-round.sh --setup
+sudo install -d /opt/tg-round
+sudo install -m 755 tg-round.sh tg-round-bot.py /opt/tg-round/
+sudo install -m 644 tg-round-bot.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now tg-round-bot
+```
+
+The service runs as a temporary system user and gets the token from `/etc/tg-round.env` through systemd credentials. Each video is downloaded to a private temp folder that is deleted as soon as the reply is sent, so nothing stays on the server. ffmpeg runs at low priority. Logs are in `journalctl -u tg-round-bot`.
+
+Anywhere else, `python3 tg-round-bot.py` runs it in the foreground with `~/.config/tg-round.env`.
+
+Only one copy of the bot can poll a token at a time. A second one makes Telegram answer both with 409 errors.
+
+`python3 tg-round-bot.py --selftest` checks the sender filter without a token.
+
+## macOS app
+
+```
+macos/build.sh
+```
+
+This builds `Telegram Round.app` in this folder. Move it anywhere, double-click it once to paste the token (same as `--setup`), then drop videos on it. It also leaves a square copy named `name_round.mp4` next to each original, and without a config that copy is all it does.
+
+The app has its own copy of `tg-round.sh`, so rebuild it after changing the script.
+
+## Command line
+
+```
+./tg-round.sh clip.mov another.mp4
+```
+
+Writes `clip_round.mp4` and `another_round.mp4` next to the originals and sends them if a config exists. It prints the output paths.
+
+## Limits
+
+Videos are center-cropped and scaled to 640x640, the largest size Telegram's own client library allows for video notes. Anything past 59 seconds is cut, since video notes are limited to one minute.
+
+Bots can only download files up to 20 MB. Send videos to the bot as normal videos rather than as files, so Telegram compresses them first.
+
+## Forwarding without "Forwarded from"
+
+Turn on Hide Sender Name while forwarding and the round video goes out as your own message.
+
+On a phone, forward it, pick the chat, tap the forwarded message bar above the text box and choose Hide Sender Name.
+
+In Telegram Desktop, forward it, pick the chat, then click the Forward bar above the text box and choose Hide Sender Name. If the forward window shows checkboxes and a Send button instead, right-click Send.
+
+## License
+
+MIT
